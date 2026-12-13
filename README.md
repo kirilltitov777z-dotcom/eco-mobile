@@ -2,7 +2,13 @@
 
 Top-down battle royale for Android, built in Godot 4.3. No license key, no Epic or Unity account.
 
-The game opens straight into the menu. The engine splash is disabled.
+The game opens straight into the menu. The Godot splash is disabled in the Android export preset.
+
+## Anti-cheat
+
+Save files are signed with a checksum. Changing coins, unlocks or pass level in a file editor
+is detected and the save is reset to safe values. Runtime guards also clamp movement speed,
+damage per hit, weapon index, fire rate, health and shield. Flag shown in the menu if triggered.
 
 ## Menu
 
