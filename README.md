@@ -8,7 +8,12 @@ The game opens straight into the menu. The Godot splash is disabled in the Andro
 
 Save files are signed with a checksum. Changing coins, unlocks or pass level in a file editor
 is detected and the save is reset to safe values. Runtime guards also clamp movement speed,
-damage per hit, weapon index, fire rate, health and shield. Flag shown in the menu if triggered.
+damage per hit, aim vector, weapon index, fire rate, health and shield. Flag shown in the menu.
+
+## Registration
+
+First launch asks for a nickname and a 4–8 digit PIN. The profile is stored locally in the save
+file; the Profile screen shows the name and match stats. There is no online server.
 
 ## Menu
 
