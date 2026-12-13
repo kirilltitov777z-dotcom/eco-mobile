@@ -42,6 +42,7 @@ const WEAPON_STATS := [
 ]
 
 var data: Dictionary = {}
+var tampered := false
 
 func _ready() -> void:
 	load_data()
@@ -75,14 +76,18 @@ func load_data() -> void:
 	file.close()
 	var parsed = JSON.parse_string(text)
 	if parsed is Dictionary:
-		data = parsed
+		if AntiCheat.verify(parsed):
+			data = parsed
+		else:
+			tampered = true
+			data = AntiCheat.sanitize(parsed)
 	else:
 		data = {}
 
 func save_data() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify(data))
+		file.store_string(JSON.stringify(AntiCheat.wrap_data(data)))
 		file.close()
 
 var eco: int:
