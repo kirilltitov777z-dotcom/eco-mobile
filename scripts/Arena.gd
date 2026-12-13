@@ -48,7 +48,7 @@ func setup_actors() -> void:
 
 func spawn_loot() -> void:
 	for i in range(34):
-		var kind := ["weapon", "armor", "heal"][i % 3]
+		var kind: String = ["weapon", "armor", "heal"][i % 3]
 		var item := {
 			"kind": kind,
 			"pos": Vector2(rng.randf_range(-820, 820), rng.randf_range(-820, 820)),
@@ -112,8 +112,8 @@ func move_bots(delta: float) -> void:
 		if not bool(bot["alive"]):
 			continue
 
-		var to_center := -bot["pos"]
-		var dist_center := to_center.length()
+		var to_center: Vector2 = -Vector2(bot["pos"])
+		var dist_center: float = to_center.length()
 		var direction := Vector2.RIGHT
 		if dist_center > ring_r - 70.0:
 			direction = to_center.normalized()
@@ -123,7 +123,7 @@ func move_bots(delta: float) -> void:
 		bot["pos"] += direction * 120.0 * delta
 		bot["cd"] = maxf(0.0, float(bot["cd"]) - delta)
 
-		var target := nearest_enemy(i)
+		var target: Variant = nearest_enemy(i)
 		if target != null and float(bot["cd"]) <= 0.0 and target["pos"].distance_to(bot["pos"]) < 380.0:
 			var stats: Dictionary = GameData.WEAPON_STATS[1 + (i % 3)]
 			bot["aim"] = (target["pos"] - bot["pos"]).normalized()
@@ -138,7 +138,7 @@ func nearest_enemy(index: int) -> Variant:
 	for j in range(actors.size()):
 		if j == index or not bool(actors[j]["alive"]):
 			continue
-		var d := actors[j]["pos"].distance_to(source["pos"])
+		var d: float = actors[j]["pos"].distance_to(source["pos"])
 		if d < best_dist:
 			best_dist = d
 			best = actors[j]
@@ -198,7 +198,7 @@ func pick_closest_loot() -> void:
 	var best := -1
 	var best_dist := 60.0
 	for i in range(loot.size()):
-		var d := loot[i]["pos"].distance_to(player["pos"])
+		var d: float = loot[i]["pos"].distance_to(player["pos"])
 		if d < best_dist:
 			best_dist = d
 			best = i
