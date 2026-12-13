@@ -92,11 +92,22 @@ func _process(delta: float) -> void:
 
 func move_player(delta: float) -> void:
 	var move: Vector2 = player.get("move", Vector2.ZERO)
-	player["pos"] += move * 210.0 * delta
+	var old_pos: Vector2 = player["pos"]
+	var desired: Vector2 = old_pos + move * 210.0 * delta
+	if not AntiCheat.valid_move(old_pos, desired, 210.0, delta):
+		AntiCheat.report("teleport")
+		desired = old_pos + (desired - old_pos).normalized() * 210.0 * delta
+	player["pos"] = desired
 	player["cd"] = maxf(0.0, float(player["cd"]) - delta)
 
-	var stats: Dictionary = GameData.WEAPON_STATS[int(player["weapon"])]
+	var weapon_index := clampi(int(player["weapon"]), 0, GameData.WEAPON_STATS.size() - 1)
+	if not AntiCheat.valid_index(int(player["weapon"]), GameData.WEAPON_STATS.size()):
+		AntiCheat.report("weapon index")
+		player["weapon"] = weapon_index
+	var stats: Dictionary = GameData.WEAPON_STATS[weapon_index]
 	if controls != null and controls.shooting and float(player["cd"]) <= 0.0:
+		if not AntiCheat.valid_fire(float(player["cd"])):
+			AntiCheat.report("fire rate")
 		if int(player["weapon"]) == 0:
 			melee_attack(0, stats)
 		else:
@@ -183,11 +194,15 @@ func update_bullets(delta: float) -> void:
 			bullets.remove_at(i)
 
 func apply_damage(actor: Dictionary, amount: float) -> void:
+	if not AntiCheat.valid_damage(amount, 60.0):
+		AntiCheat.report("damage spike")
+		amount = 0.0
 	if float(actor["shield"]) > 0.0:
 		var absorbed := minf(float(actor["shield"]), amount)
 		actor["shield"] = float(actor["shield"]) - absorbed
 		amount -= absorbed
-	actor["hp"] = float(actor["hp"]) - amount
+	actor["hp"] = clampf(float(actor["hp"]) - amount, 0.0, 100.0)
+	actor["shield"] = clampf(float(actor["shield"]), 0.0, 150.0)
 
 func apply_ring_damage(delta: float) -> void:
 	for actor in actors:
