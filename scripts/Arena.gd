@@ -69,7 +69,9 @@ func _process(delta: float) -> void:
 		player["move"] = controls.move_vector
 		var aim: Vector2 = controls.aim_vector
 		if aim.length() > 0.1:
-			player["aim"] = aim.normalized()
+			if not AntiCheat.valid_aim(aim):
+				AntiCheat.report("aim vector")
+			player["aim"] = AntiCheat.safe_aim(aim)
 		if controls.consume_swap():
 			player["weapon"] = (int(player["weapon"]) + 1) % 4
 		if controls.consume_loot():
