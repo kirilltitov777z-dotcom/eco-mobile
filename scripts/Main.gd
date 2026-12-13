@@ -27,7 +27,10 @@ func _ready() -> void:
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 	apply_saved_settings()
-	show_menu()
+	if not GameData.registered:
+		show_register()
+	else:
+		show_menu()
 
 func apply_saved_settings() -> void:
 	var fps := int(GameData.setting("fps", 60))
@@ -92,8 +95,55 @@ func add_slider(pos: Vector2, size: Vector2, min_v: float, max_v: float, step: f
 	screen.add_child(slider)
 	return slider
 
+func add_line_edit(pos: Vector2, size: Vector2, placeholder: String, secret: bool) -> LineEdit:
+	var edit := LineEdit.new()
+	edit.position = pos
+	edit.size = size
+	edit.placeholder_text = placeholder
+	edit.secret = secret
+	edit.add_theme_font_size_override("font_size", 22)
+	screen.add_child(edit)
+	return edit
+
 func add_back() -> void:
 	add_button("НАЗАД", Vector2(30, 1160), Vector2(180, 60), BLUE, show_menu)
+
+var register_name_edit: LineEdit
+var register_pin_edit: LineEdit
+
+func show_register() -> void:
+	clear_screen()
+	add_bg()
+	add_label("eco", Vector2(30, 90), Vector2(660, 90), 76, TEXT)
+	add_label("РЕГИСТРАЦИЯ ПРОФИЛЯ", Vector2(30, 190), Vector2(660, 60), 32, ORANGE)
+	add_label("Имя игрока", Vector2(40, 300), Vector2(640, 40), 20, TEXT)
+	register_name_edit = add_line_edit(Vector2(40, 350), Vector2(640, 70), "от 2 до 20 символов", false)
+	add_label("ПИН-код", Vector2(40, 460), Vector2(640, 40), 20, TEXT)
+	register_pin_edit = add_line_edit(Vector2(40, 510), Vector2(640, 70), "4-8 цифр", true)
+	add_button("ЗАРЕГИСТРИРОВАТЬСЯ", Vector2(40, 640), Vector2(640, 86), GREEN, do_register)
+	add_label("Профиль хранится локально на устройстве.", Vector2(30, 780), Vector2(660, 50), 17, Color(0.70, 0.82, 0.95))
+
+func do_register() -> void:
+	if register_name_edit == null or register_pin_edit == null:
+		return
+	if not GameData.register_profile(register_name_edit.text, register_pin_edit.text):
+		show_toast("Проверь имя и ПИН")
+		show_register()
+		return
+	show_toast("Профиль создан")
+	show_menu()
+
+func show_profile() -> void:
+	clear_screen()
+	add_bg()
+	add_label("ПРОФИЛЬ", Vector2(30, 80), Vector2(660, 70), 40, TEXT)
+	add_label("Имя: " + GameData.profile_name, Vector2(30, 200), Vector2(660, 50), 24, TEXT)
+	add_label("Каток: " + str(GameData.data.get("matches", 0)) + "  Побед: " + str(GameData.data.get("wins", 0)),
+		Vector2(30, 270), Vector2(660, 44), 20, Color(0.75, 0.85, 1.0))
+	add_label("ЭКО: " + str(GameData.eco) + "  Pass: " + str(GameData.pass_level),
+		Vector2(30, 330), Vector2(660, 44), 20, Color(1.0, 0.90, 0.25))
+	add_button("СМЕНИТЬ ПРОФИЛЬ", Vector2(40, 460), Vector2(640, 80), BLUE, show_register)
+	add_back()
 
 func show_toast(text: String) -> void:
 	toast = text
@@ -121,16 +171,18 @@ func show_menu() -> void:
 		Vector2(30, 205), Vector2(660, 40), 21, Color(1.0, 0.90, 0.25))
 	add_label("Каток: " + str(GameData.data.get("matches", 0)) + "   Побед: " + str(GameData.data.get("wins", 0)),
 		Vector2(30, 245), Vector2(660, 36), 18, Color(0.70, 0.82, 0.95))
+	add_label("Профиль: " + GameData.profile_name, Vector2(30, 280), Vector2(660, 36), 18, Color(0.70, 0.82, 0.95))
 
-	add_button("ИГРАТЬ", Vector2(60, 330), Vector2(600, 90), ORANGE, start_game)
+	add_button("ИГРАТЬ", Vector2(60, 340), Vector2(600, 86), ORANGE, start_game)
 	add_button("МАГАЗИН", Vector2(60, 445), Vector2(290, 76), BLUE, show_shop)
 	add_button("ПАСС", Vector2(370, 445), Vector2(290, 76), Color(0.45, 0.22, 0.65), show_pass)
 	add_button("БАЛАНС", Vector2(60, 545), Vector2(290, 76), BLUE, show_balance)
 	add_button("НАСТРОЙКИ", Vector2(370, 545), Vector2(290, 76), BLUE, show_settings)
 	add_button("УПРАВЛЕНИЕ", Vector2(60, 645), Vector2(600, 76), BLUE, show_controls)
-	add_label("Скины, мечи, эмоции, pass и баланс — всё внутри.", Vector2(30, 760), Vector2(660, 60), 17, Color(0.70, 0.82, 0.95))
+	add_button("ПРОФИЛЬ", Vector2(60, 740), Vector2(600, 64), Color(0.35, 0.20, 0.52), show_profile)
+	add_label("Скины, мечи, эмоции, pass и баланс — всё внутри.", Vector2(30, 840), Vector2(660, 60), 17, Color(0.70, 0.82, 0.95))
 	if GameData.tampered or AntiCheat.violations > 0:
-		add_label("АНТИЧИТ: сохранение проверено, читы отброшены", Vector2(30, 850), Vector2(660, 50), 18, Color(1.0, 0.45, 0.35))
+		add_label("АНТИЧИТ: сохранение проверено, читы отброшены", Vector2(30, 920), Vector2(660, 50), 18, Color(1.0, 0.45, 0.35))
 	if toast != "":
 		add_label(toast, Vector2(30, 1050), Vector2(660, 50), 19, Color(1.0, 0.90, 0.30))
 
