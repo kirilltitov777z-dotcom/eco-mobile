@@ -129,6 +129,8 @@ func show_menu() -> void:
 	add_button("НАСТРОЙКИ", Vector2(370, 545), Vector2(290, 76), BLUE, show_settings)
 	add_button("УПРАВЛЕНИЕ", Vector2(60, 645), Vector2(600, 76), BLUE, show_controls)
 	add_label("Скины, мечи, эмоции, pass и баланс — всё внутри.", Vector2(30, 760), Vector2(660, 60), 17, Color(0.70, 0.82, 0.95))
+	if GameData.tampered or AntiCheat.violations > 0:
+		add_label("АНТИЧИТ: сохранение проверено, читы отброшены", Vector2(30, 850), Vector2(660, 50), 18, Color(1.0, 0.45, 0.35))
 	if toast != "":
 		add_label(toast, Vector2(30, 1050), Vector2(660, 50), 19, Color(1.0, 0.90, 0.30))
 
