@@ -8,7 +8,8 @@ var tampered := false
 var violations := 0
 
 func sign_data(data: Dictionary) -> String:
-	return (JSON.stringify(data) + SECRET).sha256()
+	var source := JSON.stringify(data) + SECRET
+	return str(source.hash()) + "-" + str(source.length())
 
 func wrap_data(data: Dictionary) -> Dictionary:
 	var output = data.duplicate(true)
@@ -72,6 +73,16 @@ func sanitize(data: Dictionary) -> Dictionary:
 	else:
 		clean["settings"] = {}
 
+	clean["registered"] = bool(clean.get("registered", false))
+	var name_value := String(clean.get("profile_name", "")).strip_edges()
+	if name_value.length() > 20:
+		name_value = name_value.substr(0, 20)
+	clean["profile_name"] = name_value
+	var pin_value := String(clean.get("profile_pin", ""))
+	if pin_value.length() > 8:
+		pin_value = pin_value.substr(0, 8)
+	clean["profile_pin"] = pin_value
+
 	return clean
 
 func valid_move(from: Vector2, to: Vector2, max_speed: float, delta: float) -> bool:
@@ -85,6 +96,15 @@ func valid_index(index: int, count: int) -> bool:
 
 func valid_fire(cooldown: float) -> bool:
 	return cooldown <= 0.0001
+
+func valid_aim(aim: Vector2) -> bool:
+	var length := aim.length()
+	return length < 0.01 or absf(length - 1.0) < 0.05
+
+func safe_aim(aim: Vector2) -> Vector2:
+	if aim.length() < 0.01 or not valid_aim(aim):
+		return Vector2.RIGHT
+	return aim.normalized()
 
 func report(reason: String) -> void:
 	violations += 1
