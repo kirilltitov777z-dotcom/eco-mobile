@@ -9,6 +9,7 @@ boot_splash/show_image=false
 boot_splash/bg_color=Color(0.02, 0.02, 0.05, 1)
 
 [autoload]
+AntiCheat="*res://scripts/AntiCheat.gd"
 GameData="*res://scripts/GameData.gd"
 
 [display]
