@@ -25,6 +25,12 @@ jobs:
           unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot_templates
           cp /tmp/godot_templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
+      - name: Debug templates
+        run: |
+          echo "HOME=$HOME"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable" | head -30
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk" || true
+
       - name: Export APK
         run: |
           mkdir -p build
