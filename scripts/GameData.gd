@@ -57,7 +57,10 @@ func _ready() -> void:
 		"xp": 0,
 		"pass_level": 1,
 		"pass_claimed": [],
-		"settings": {}
+		"settings": {},
+		"registered": false,
+		"profile_name": "",
+		"profile_pin": ""
 	}
 	for key in defaults.keys():
 		if not data.has(key):
@@ -125,6 +128,35 @@ var equipped_emote: String:
 	set(value):
 		data["equipped_emote"] = value
 		save_data()
+
+var registered: bool:
+	get: return bool(data.get("registered", false))
+	set(value):
+		data["registered"] = value
+		save_data()
+
+var profile_name: String:
+	get: return String(data.get("profile_name", ""))
+	set(value):
+		data["profile_name"] = value
+		save_data()
+
+func register_profile(name: String, pin: String) -> bool:
+	if name.strip_edges().length() < 2 or name.length() > 20:
+		return false
+	if pin.length() < 4 or pin.length() > 8:
+		return false
+	for c in pin:
+		if not ("0123456789".contains(String(c))):
+			return false
+	data["registered"] = true
+	data["profile_name"] = name.strip_edges()
+	data["profile_pin"] = pin
+	save_data()
+	return true
+
+func login(pin: String) -> bool:
+	return registered and pin == String(data.get("profile_pin", ""))
 
 func catalog(kind: String) -> Array:
 	match kind:
